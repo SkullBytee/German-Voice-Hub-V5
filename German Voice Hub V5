@@ -1,0 +1,807 @@
+-- ╔══════════════════════════════════════════════════════════╗
+-- ║  SKULL HUB V5 - ULTIMATE PREMIUM EDITION                ║
+-- ║  German Voice | Only Working Features                   ║
+-- ║  Created by hallo54321233 & LevinSahin2000              ║
+-- ╚══════════════════════════════════════════════════════════╝
+
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local rootPart = character:WaitForChild("HumanoidRootPart")
+local camera = Workspace.CurrentCamera
+
+-- States
+local states = {
+    flying = false,
+    noclip = false,
+    esp = false,
+    infiniteJump = false,
+    flySpeed = 50,
+    antiAFK = false
+}
+
+local flyConnection
+local currentCategory = "Player"
+
+-- GUI Creation
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "SkullHubV5"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+
+-- Main Frame
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.3, 0, 0.2, 0)
+MainFrame.Size = UDim2.new(0, 0, 0, 0)
+MainFrame.ClipsDescendants = true
+MainFrame.ZIndex = 1
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 16)
+mainCorner.Parent = MainFrame
+
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = Color3.fromRGB(255, 255, 255)
+mainStroke.Thickness = 2
+mainStroke.Transparency = 0.5
+mainStroke.Parent = MainFrame
+
+-- Open Animation
+wait(0.1)
+TweenService:Create(MainFrame, TweenInfo.new(0.7, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+    Size = UDim2.new(0, 550, 0, 650)
+}):Play()
+
+-- Top Bar
+local TopBar = Instance.new("Frame")
+TopBar.Name = "TopBar"
+TopBar.Parent = MainFrame
+TopBar.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
+TopBar.BorderSizePixel = 0
+TopBar.Size = UDim2.new(1, 0, 0, 70)
+TopBar.ZIndex = 2
+
+local topCorner = Instance.new("UICorner")
+topCorner.CornerRadius = UDim.new(0, 16)
+topCorner.Parent = TopBar
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Parent = TopBar
+Title.BackgroundTransparency = 1
+Title.Position = UDim2.new(0, 70, 0, 15)
+Title.Size = UDim2.new(0.5, 0, 0, 25)
+Title.Font = Enum.Font.GothamBold
+Title.Text = "SKULL HUB V5"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 24
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.TextStrokeTransparency = 0.5
+Title.TextStrokeColor3 = Color3.fromRGB(255, 50, 50)
+Title.ZIndex = 3
+
+-- Subtitle
+local SubTitle = Instance.new("TextLabel")
+SubTitle.Parent = TopBar
+SubTitle.BackgroundTransparency = 1
+SubTitle.Position = UDim2.new(0, 70, 0, 40)
+SubTitle.Size = UDim2.new(0.5, 0, 0, 20)
+SubTitle.Font = Enum.Font.Gotham
+SubTitle.Text = "German Voice Edition"
+SubTitle.TextColor3 = Color3.fromRGB(255, 80, 80)
+SubTitle.TextSize = 13
+SubTitle.TextXAlignment = Enum.TextXAlignment.Left
+SubTitle.ZIndex = 3
+
+-- Skull Icon
+local SkullIcon = Instance.new("TextLabel")
+SkullIcon.Name = "SkullIcon"
+SkullIcon.Parent = TopBar
+SkullIcon.BackgroundTransparency = 1
+SkullIcon.Position = UDim2.new(0, 20, 0, 0)
+SkullIcon.Size = UDim2.new(0, 50, 1, 0)
+SkullIcon.Font = Enum.Font.GothamBold
+SkullIcon.Text = "💀"
+SkullIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+SkullIcon.TextSize = 40
+SkullIcon.ZIndex = 3
+
+-- Minimize Button
+local MinimizeBtn = Instance.new("TextButton")
+MinimizeBtn.Name = "MinimizeBtn"
+MinimizeBtn.Parent = TopBar
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeBtn.BorderSizePixel = 0
+MinimizeBtn.Position = UDim2.new(1, -95, 0.5, -15)
+MinimizeBtn.Size = UDim2.new(0, 35, 0, 35)
+MinimizeBtn.Font = Enum.Font.GothamBold
+MinimizeBtn.Text = "━"
+MinimizeBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+MinimizeBtn.TextSize = 18
+MinimizeBtn.ZIndex = 3
+MinimizeBtn.AutoButtonColor = false
+
+local minCorner = Instance.new("UICorner")
+minCorner.CornerRadius = UDim.new(0, 10)
+minCorner.Parent = MinimizeBtn
+
+-- Close Button
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Name = "CloseBtn"
+CloseBtn.Parent = TopBar
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+CloseBtn.BorderSizePixel = 0
+CloseBtn.Position = UDim2.new(1, -53, 0.5, -15)
+CloseBtn.Size = UDim2.new(0, 35, 0, 35)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Text = "✕"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 18
+CloseBtn.ZIndex = 3
+CloseBtn.AutoButtonColor = false
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 10)
+closeCorner.Parent = CloseBtn
+
+-- Category Bar
+local CategoryBar = Instance.new("Frame")
+CategoryBar.Name = "CategoryBar"
+CategoryBar.Parent = MainFrame
+CategoryBar.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+CategoryBar.BorderSizePixel = 0
+CategoryBar.Position = UDim2.new(0, 0, 0, 70)
+CategoryBar.Size = UDim2.new(1, 0, 0, 50)
+CategoryBar.ZIndex = 2
+
+-- Content Frame
+local ContentFrame = Instance.new("ScrollingFrame")
+ContentFrame.Name = "ContentFrame"
+ContentFrame.Parent = MainFrame
+ContentFrame.BackgroundTransparency = 1
+ContentFrame.Position = UDim2.new(0, 15, 0, 130)
+ContentFrame.Size = UDim2.new(1, -30, 1, -210)
+ContentFrame.ScrollBarThickness = 6
+ContentFrame.ScrollBarImageColor3 = Color3.fromRGB(255, 50, 50)
+ContentFrame.CanvasSize = UDim2.new(0, 0, 0, 1000)
+ContentFrame.ZIndex = 2
+ContentFrame.BorderSizePixel = 0
+
+-- Credits Frame
+local CreditsFrame = Instance.new("Frame")
+CreditsFrame.Name = "CreditsFrame"
+CreditsFrame.Parent = MainFrame
+CreditsFrame.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
+CreditsFrame.BorderSizePixel = 0
+CreditsFrame.Position = UDim2.new(0, 15, 1, -70)
+CreditsFrame.Size = UDim2.new(1, -30, 0, 55)
+CreditsFrame.ZIndex = 2
+
+local creditsCorner = Instance.new("UICorner")
+creditsCorner.CornerRadius = UDim.new(0, 12)
+creditsCorner.Parent = CreditsFrame
+
+local creditsStroke = Instance.new("UIStroke")
+creditsStroke.Color = Color3.fromRGB(255, 50, 50)
+creditsStroke.Thickness = 1.5
+creditsStroke.Transparency = 0.6
+creditsStroke.Parent = CreditsFrame
+
+local CreditsText = Instance.new("TextLabel")
+CreditsText.Name = "CreditsText"
+CreditsText.Parent = CreditsFrame
+CreditsText.BackgroundTransparency = 1
+CreditsText.Size = UDim2.new(1, 0, 1, 0)
+CreditsText.Font = Enum.Font.GothamBold
+CreditsText.Text = "💻 Created by hallo54321233 & LevinSahin2000 💀"
+CreditsText.TextColor3 = Color3.fromRGB(255, 255, 255)
+CreditsText.TextSize = 15
+CreditsText.ZIndex = 3
+
+-- Category System
+local categories = {"Player", "World", "Combat", "Misc"}
+local categoryButtons = {}
+
+for i, cat in ipairs(categories) do
+    local btn = Instance.new("TextButton")
+    btn.Name = cat
+    btn.Parent = CategoryBar
+    btn.BackgroundColor3 = cat == "Player" and Color3.fromRGB(255, 50, 50) or Color3.fromRGB(25, 25, 25)
+    btn.BorderSizePixel = 0
+    btn.Position = UDim2.new((i-1) * 0.25, 5, 0.5, -17)
+    btn.Size = UDim2.new(0.25, -10, 0, 34)
+    btn.Font = Enum.Font.GothamBold
+    btn.Text = cat:upper()
+    btn.TextColor3 = cat == "Player" and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(150, 150, 150)
+    btn.TextSize = 14
+    btn.ZIndex = 3
+    btn.AutoButtonColor = false
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = btn
+    
+    categoryButtons[cat] = btn
+    
+    btn.MouseButton1Click:Connect(function()
+        currentCategory = cat
+        for name, button in pairs(categoryButtons) do
+            local isActive = name == cat
+            TweenService:Create(button, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+                BackgroundColor3 = isActive and Color3.fromRGB(255, 50, 50) or Color3.fromRGB(25, 25, 25),
+                TextColor3 = isActive and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(150, 150, 150)
+            }):Play()
+        end
+        updateContent()
+    end)
+end
+
+-- Toggle Button Creator
+local function createToggleButton(icon, name, yPos, callback)
+    local btn = Instance.new("TextButton")
+    btn.Name = name
+    btn.Parent = ContentFrame
+    btn.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+    btn.BorderSizePixel = 0
+    btn.Position = UDim2.new(0, 0, 0, yPos)
+    btn.Size = UDim2.new(1, -5, 0, 60)
+    btn.Text = ""
+    btn.ZIndex = 3
+    btn.AutoButtonColor = false
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 10)
+    corner.Parent = btn
+    
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(40, 40, 40)
+    stroke.Thickness = 1.5
+    stroke.Transparency = 0.6
+    stroke.Parent = btn
+    
+    local iconLabel = Instance.new("TextLabel")
+    iconLabel.Parent = btn
+    iconLabel.BackgroundTransparency = 1
+    iconLabel.Position = UDim2.new(0, 15, 0, 0)
+    iconLabel.Size = UDim2.new(0, 40, 1, 0)
+    iconLabel.Font = Enum.Font.GothamBold
+    iconLabel.Text = icon
+    iconLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    iconLabel.TextSize = 28
+    iconLabel.ZIndex = 4
+    
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Parent = btn
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Position = UDim2.new(0, 65, 0, 0)
+    nameLabel.Size = UDim2.new(0.5, -65, 1, 0)
+    nameLabel.Font = Enum.Font.GothamBold
+    nameLabel.Text = name
+    nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    nameLabel.TextSize = 16
+    nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+    nameLabel.ZIndex = 4
+    
+    local status = Instance.new("Frame")
+    status.Parent = btn
+    status.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    status.BorderSizePixel = 0
+    status.Position = UDim2.new(1, -70, 0.5, -15)
+    status.Size = UDim2.new(0, 60, 0, 30)
+    status.ZIndex = 4
+    
+    local statusCorner = Instance.new("UICorner")
+    statusCorner.CornerRadius = UDim.new(0, 8)
+    statusCorner.Parent = status
+    
+    local statusText = Instance.new("TextLabel")
+    statusText.Parent = status
+    statusText.BackgroundTransparency = 1
+    statusText.Size = UDim2.new(1, 0, 1, 0)
+    statusText.Font = Enum.Font.GothamBold
+    statusText.Text = "OFF"
+    statusText.TextColor3 = Color3.fromRGB(150, 150, 150)
+    statusText.TextSize = 14
+    statusText.ZIndex = 5
+    
+    local isActive = false
+    
+    btn.MouseButton1Click:Connect(function()
+        isActive = not isActive
+        
+        TweenService:Create(btn, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+            BackgroundColor3 = isActive and Color3.fromRGB(25, 25, 25) or Color3.fromRGB(18, 18, 18)
+        }):Play()
+        
+        TweenService:Create(stroke, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+            Color = isActive and Color3.fromRGB(255, 50, 50) or Color3.fromRGB(40, 40, 40)
+        }):Play()
+        
+        TweenService:Create(status, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+            BackgroundColor3 = isActive and Color3.fromRGB(255, 50, 50) or Color3.fromRGB(40, 40, 40)
+        }):Play()
+        
+        statusText.Text = isActive and "ON" or "OFF"
+        TweenService:Create(statusText, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+            TextColor3 = isActive and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(150, 150, 150)
+        }):Play()
+        
+        callback(isActive)
+    end)
+    
+    return btn
+end
+
+-- Speed Slider
+local function createSpeedSlider(yPos)
+    local frame = Instance.new("Frame")
+    frame.Parent = ContentFrame
+    frame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+    frame.BorderSizePixel = 0
+    frame.Position = UDim2.new(0, 0, 0, yPos)
+    frame.Size = UDim2.new(1, -5, 0, 75)
+    frame.ZIndex = 3
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 10)
+    corner.Parent = frame
+    
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(40, 40, 40)
+    stroke.Thickness = 1.5
+    stroke.Transparency = 0.6
+    stroke.Parent = frame
+    
+    local label = Instance.new("TextLabel")
+    label.Parent = frame
+    label.BackgroundTransparency = 1
+    label.Position = UDim2.new(0, 15, 0, 10)
+    label.Size = UDim2.new(1, -30, 0, 25)
+    label.Font = Enum.Font.GothamBold
+    label.Text = "⚡ Walk Speed: 16"
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextSize = 16
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.ZIndex = 4
+    
+    local slider = Instance.new("TextButton")
+    slider.Parent = frame
+    slider.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    slider.BorderSizePixel = 0
+    slider.Position = UDim2.new(0, 15, 0, 45)
+    slider.Size = UDim2.new(1, -30, 0, 20)
+    slider.Text = ""
+    slider.ZIndex = 4
+    
+    local sliderCorner = Instance.new("UICorner")
+    sliderCorner.CornerRadius = UDim.new(0, 10)
+    sliderCorner.Parent = slider
+    
+    local fill = Instance.new("Frame")
+    fill.Parent = slider
+    fill.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+    fill.BorderSizePixel = 0
+    fill.Size = UDim2.new(0, 0, 1, 0)
+    fill.ZIndex = 5
+    
+    local fillCorner = Instance.new("UICorner")
+    fillCorner.CornerRadius = UDim.new(0, 10)
+    fillCorner.Parent = fill
+    
+    local dragging = false
+    slider.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+        end
+    end)
+    
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+    
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local mousePos = UserInputService:GetMouseLocation().X
+            local sliderPos = slider.AbsolutePosition.X
+            local sliderSize = slider.AbsoluteSize.X
+            local relativePos = math.clamp(mousePos - sliderPos, 0, sliderSize)
+            local percentage = relativePos / sliderSize
+            local speed = math.floor(16 + (100 - 16) * percentage)
+            
+            humanoid.WalkSpeed = speed
+            label.Text = "⚡ Walk Speed: " .. speed
+            
+            TweenService:Create(fill, TweenInfo.new(0.1, Enum.EasingStyle.Quad), {
+                Size = UDim2.new(percentage, 0, 1, 0)
+            }):Play()
+        end
+    end)
+end
+
+-- Features
+local features = {
+    Player = {
+        {icon = "✈️", name = "Fly Mode", callback = function(active)
+            states.flying = active
+            if active then
+                local cam = workspace.CurrentCamera
+                local ctrl = {f = 0, b = 0, l = 0, r = 0}
+                
+                flyConnection = RunService.Heartbeat:Connect(function()
+                    if not states.flying then
+                        if flyConnection then flyConnection:Disconnect() end
+                        return
+                    end
+                    
+                    local speed = states.flySpeed
+                    
+                    if UserInputService:IsKeyDown(Enum.KeyCode.W) then ctrl.f = 1 else ctrl.f = 0 end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.S) then ctrl.b = -1 else ctrl.b = 0 end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.A) then ctrl.l = -1 else ctrl.l = 0 end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.D) then ctrl.r = 1 else ctrl.r = 0 end
+                    
+                    local moveVector = ((cam.CFrame.LookVector * (ctrl.f + ctrl.b)) + ((cam.CFrame * CFrame.new(ctrl.l + ctrl.r, 0, 0).Position) - cam.CFrame.Position))
+                    
+                    if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                        moveVector = moveVector + Vector3.new(0, speed/5, 0)
+                    end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                        moveVector = moveVector - Vector3.new(0, speed/5, 0)
+                    end
+                    
+                    if moveVector.Magnitude > 0.01 then
+                        rootPart.CFrame = rootPart.CFrame + (moveVector.Unit * (speed / 60))
+                    end
+                    
+                    rootPart.Velocity = Vector3.new(0, 0, 0)
+                    rootPart.RotVelocity = Vector3.new(0, 0, 0)
+                end)
+            else
+                if flyConnection then flyConnection:Disconnect() end
+            end
+        end},
+        {icon = "👻", name = "Noclip", callback = function(active)
+            states.noclip = active
+        end},
+        {icon = "🚀", name = "Infinite Jump", callback = function(active)
+            states.infiniteJump = active
+        end},
+        {icon = "🏃", name = "Speed Slider", isSlider = true},
+        {icon = "🎭", name = "Remove Accessories", callback = function(active)
+            pcall(function()
+                for _, v in pairs(character:GetDescendants()) do
+                    if v:IsA("Accessory") then
+                        v.Handle.Transparency = active and 1 or 0
+                    end
+                end
+            end)
+        end}
+    },
+    
+    World = {
+        {icon = "🔆", name = "Fullbright", callback = function(active)
+            if active then
+                Lighting.Ambient = Color3.fromRGB(255, 255, 255)
+                Lighting.Brightness = 3
+                Lighting.FogEnd = 100000
+            else
+                Lighting.Ambient = Color3.fromRGB(70, 70, 70)
+                Lighting.Brightness = 1
+                Lighting.FogEnd = 10000
+            end
+        end},
+        {icon = "🎨", name = "HD Graphics", callback = function(active)
+            if active then
+                Lighting.GlobalShadows = true
+                settings().Rendering.QualityLevel = Enum.QualityLevel.Level21
+            else
+                Lighting.GlobalShadows = false
+                settings().Rendering.QualityLevel = Enum.QualityLevel.Automatic
+            end
+        end},
+        {icon = "🌙", name = "Force Night", callback = function(active)
+            Lighting.ClockTime = active and 0 or 14
+        end},
+        {icon = "☀️", name = "Force Day", callback = function(active)
+            Lighting.ClockTime = active and 12 or 14
+        end}
+    },
+    
+    Combat = {
+        {icon = "👁️", name = "ESP Players", callback = function(active)
+            states.esp = active
+            if active then
+                for _, v in pairs(Players:GetPlayers()) do
+                    if v ~= player and v.Character then
+                        pcall(function()
+                            if not v.Character:FindFirstChild("ESP_Highlight") then
+                                local highlight = Instance.new("Highlight")
+                                highlight.Name = "ESP_Highlight"
+                                highlight.FillColor = Color3.fromRGB(255, 50, 50)
+                                highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                                highlight.FillTransparency = 0.5
+                                highlight.OutlineTransparency = 0
+                                highlight.Parent = v.Character
+                            end
+                        end)
+                    end
+                end
+            else
+                for _, v in pairs(Players:GetPlayers()) do
+                    pcall(function()
+                        if v.Character and v.Character:FindFirstChild("ESP_Highlight") then
+                            v.Character.ESP_Highlight:Destroy()
+                        end
+                    end)
+                end
+            end
+        end},
+        {icon = "🎯", name = "Show Names", callback = function(active)
+            for _, v in pairs(Players:GetPlayers()) do
+                if v ~= player and v.Character and v.Character:FindFirstChild("Head") then
+                    pcall(function()
+                        if active then
+                            if not v.Character.Head:FindFirstChild("NameESP") then
+                                local billboard = Instance.new("BillboardGui")
+                                billboard.Name = "NameESP"
+                                billboard.Parent = v.Character.Head
+                                billboard.Size = UDim2.new(0, 200, 0, 50)
+                                billboard.StudsOffset = Vector3.new(0, 3, 0)
+                                billboard.AlwaysOnTop = true
+                                
+                                local text = Instance.new("TextLabel")
+                                text.Parent = billboard
+                                text.BackgroundTransparency = 1
+                                text.Size = UDim2.new(1, 0, 1, 0)
+                                text.Font = Enum.Font.GothamBold
+                                text.Text = v.Name
+                                text.TextColor3 = Color3.fromRGB(255, 255, 255)
+                                text.TextSize = 16
+                                text.TextStrokeTransparency = 0.5
+                            end
+                        else
+                            if v.Character.Head:FindFirstChild("NameESP") then
+                                v.Character.Head.NameESP:Destroy()
+                            end
+                        end
+                    end)
+                end
+            end
+        end}
+    },
+    
+    Misc = {
+        {icon = "💤", name = "Anti-AFK", callback = function(active)
+            states.antiAFK = active
+            if active then
+                local VirtualUser = game:GetService("VirtualUser")
+                player.Idled:Connect(function()
+                    if states.antiAFK then
+                        VirtualUser:CaptureController()
+                        VirtualUser:ClickButton2(Vector2.new())
+                    end
+                end)
+            end
+        end},
+        {icon = "🔊", name = "Remove Sounds", callback = function(active)
+            for _, v in pairs(workspace:GetDescendants()) do
+                if v:IsA("Sound") then
+                    v.Volume = active and 0 or 0.5
+                end
+            end
+        end}
+    }
+}
+
+-- Update Content
+function updateContent()
+    for _, child in pairs(ContentFrame:GetChildren()) do
+        child:Destroy()
+    end
+    
+    local yPos = 0
+    local categoryFeatures = features[currentCategory]
+    
+    for _, feature in ipairs(categoryFeatures) do
+        if feature.isSlider then
+            createSpeedSlider(yPos)
+            yPos = yPos + 83
+        else
+            createToggleButton(feature.icon, feature.name, yPos, feature.callback)
+            yPos = yPos + 68
+        end
+    end
+    
+    ContentFrame.CanvasSize = UDim2.new(0, 0, 0, yPos + 10)
+end
+
+updateContent()
+
+-- Noclip
+RunService.Stepped:Connect(function()
+    if states.noclip then
+        for _, part in pairs(character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- Infinite Jump
+UserInputService.JumpRequest:Connect(function()
+    if states.infiniteJump then
+        humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+-- ESP for new players
+Players.PlayerAdded:Connect(function(v)
+    if states.esp and v ~= player then
+        v.CharacterAdded:Connect(function(char)
+            wait(0.5)
+            pcall(function()
+                if not char:FindFirstChild("ESP_Highlight") then
+                    local highlight = Instance.new("Highlight")
+                    highlight.Name = "ESP_Highlight"
+                    highlight.FillColor = Color3.fromRGB(255, 50, 50)
+                    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    highlight.FillTransparency = 0.5
+                    highlight.OutlineTransparency = 0
+                    highlight.Parent = char
+                end
+            end)
+        end)
+    end
+end)
+
+-- Dragging
+local draggingFrame = false
+local dragInput, mousePos, framePos
+
+TopBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        draggingFrame = true
+        mousePos = input.Position
+        framePos = MainFrame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                draggingFrame = false
+            end
+        end)
+    end
+end)
+
+TopBar.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and draggingFrame then
+        local delta = input.Position - mousePos
+        local newPos = UDim2.new(framePos.X.Scale, framePos.X.Offset + delta.X, framePos.Y.Scale, framePos.Y.Offset + delta.Y)
+        TweenService:Create(MainFrame, TweenInfo.new(0.1, Enum.EasingStyle.Quad), {Position = newPos}):Play()
+    end
+end)
+
+-- Button Hover Effects
+MinimizeBtn.MouseEnter:Connect(function()
+    TweenService:Create(MinimizeBtn, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+        Size = UDim2.new(0, 37, 0, 37)
+    }):Play()
+end)
+
+MinimizeBtn.MouseLeave:Connect(function()
+    TweenService:Create(MinimizeBtn, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+        Size = UDim2.new(0, 35, 0, 35)
+    }):Play()
+end)
+
+CloseBtn.MouseEnter:Connect(function()
+    TweenService:Create(CloseBtn, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+        BackgroundColor3 = Color3.fromRGB(255, 80, 80),
+        Size = UDim2.new(0, 37, 0, 37)
+    }):Play()
+end)
+
+CloseBtn.MouseLeave:Connect(function()
+    TweenService:Create(CloseBtn, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {
+        BackgroundColor3 = Color3.fromRGB(255, 50, 50),
+        Size = UDim2.new(0, 35, 0, 35)
+    }):Play()
+end)
+
+-- Minimize
+local minimized = false
+MinimizeBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    
+    if minimized then
+        TweenService:Create(MainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Quint), {
+            Size = UDim2.new(0, 550, 0, 70)
+        }):Play()
+        
+        CategoryBar.Visible = false
+        ContentFrame.Visible = false
+        CreditsFrame.Visible = false
+    else
+        TweenService:Create(MainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Quint), {
+            Size = UDim2.new(0, 550, 0, 650)
+        }):Play()
+        
+        CategoryBar.Visible = true
+        ContentFrame.Visible = true
+        CreditsFrame.Visible = true
+    end
+end)
+
+-- Close
+CloseBtn.MouseButton1Click:Connect(function()
+    states.flying = false
+    states.noclip = false
+    states.esp = false
+    states.infiniteJump = false
+    states.antiAFK = false
+    
+    if flyConnection then flyConnection:Disconnect() end
+    
+    for _, v in pairs(Players:GetPlayers()) do
+        pcall(function()
+            if v.Character and v.Character:FindFirstChild("ESP_Highlight") then
+                v.Character.ESP_Highlight:Destroy()
+            end
+            if v.Character and v.Character.Head and v.Character.Head:FindFirstChild("NameESP") then
+                v.Character.Head.NameESP:Destroy()
+            end
+        end)
+    end
+    
+    TweenService:Create(MainFrame, TweenInfo.new(0.6, Enum.EasingStyle.Quint), {
+        Size = UDim2.new(0, 0, 0, 0)
+    }):Play()
+    
+    wait(0.6)
+    ScreenGui:Destroy()
+end)
+
+-- Character Respawn
+player.CharacterAdded:Connect(function(newChar)
+    character = newChar
+    humanoid = character:WaitForChild("Humanoid")
+    rootPart = character:WaitForChild("HumanoidRootPart")
+    
+    states.flying = false
+    states.noclip = false
+    if flyConnection then flyConnection:Disconnect() end
+end)
+
+-- Toggle GUI with Right Shift
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if not gameProcessed and input.KeyCode == Enum.KeyCode.RightShift then
+        MainFrame.Visible = not MainFrame.Visible
+    end
+end)
+
+print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+print("💀 SKULL HUB V5 - GERMAN VOICE LOADED! 💀")
+print("✅ All Features Working | Created by hallo54321233 & LevinSahin2000")
+print("🔑 Press RIGHT SHIFT to toggle GUI")
+print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
